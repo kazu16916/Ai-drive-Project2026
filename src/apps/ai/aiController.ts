@@ -42,7 +42,9 @@ export async function askAi(
 
   try {
     answer = await generateAnswer(trimmedPrompt);
-  } catch {
+  } catch (error) {
+    console.error("Gemini API error:", error);
+
     res.status(502).json({
       success: false,
       code: "AI_ERROR",
