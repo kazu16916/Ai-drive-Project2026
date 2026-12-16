@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI質問アプリ</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 30px;
+    }
+
+    main {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 10px 24px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .history-item {
+      border-bottom: 1px solid #ddd;
+      padding: 15px 0;
+    }
+
+    .question {
+      font-weight: bold;
+      white-space: pre-wrap;
+    }
+
+    .answer {
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+
+    .date {
+      color: #777;
+      font-size: 12px;
+    }
+
+    #message {
+      margin-top: 12px;
+      color: #c62828;
+    }
+  </style>
+  <script src="/ai/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>AI質問アプリ</h1>
+
+    <form id="question-form">
+      <label for="prompt">AIに質問する</label>
+      <textarea
+        id="prompt"
+        maxlength="2000"
+        placeholder="質問を入力してください"
+        required
+      ></textarea>
+
+      <button id="submit-button" type="submit">
+        質問する
+      </button>
+    </form>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <h2>質問履歴</h2>
+    <div id="history">読み込み中...</div>
+  </main>
+</body>
+</html>
