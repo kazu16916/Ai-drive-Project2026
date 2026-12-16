@@ -3,6 +3,7 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import { pool } from './db'; // DB設定を読み込み
 import todoRouter from './src/apps/todo/todoRouter'; // TODO機能を読み込み
+import aiRouter from './src/apps/ai/aiRouter'; // AI質問アプリを読み込み
 
 const app = express();
 const port: number = 3000;
@@ -50,6 +51,15 @@ app.get('/todo', (_req: Request, res: Response): void => {
 
 // TODO API
 app.use('/api/v1/todos', todoRouter);
+
+// ------------------------------
+// AI質問アプリ
+// ------------------------------
+
+// AIへの質問・履歴取得API
+app.use('/api/ai', express.json({ limit: '16kb' }), aiRouter);
+
+// AI質問アプリの画面はpublic/aiに作成予定
 
 // ------------------------------
 // 商品サンプル機能
