@@ -3,7 +3,8 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import { pool } from './db'; // DB設定を読み込み
 import todoRouter from './src/apps/todo/todoRouter'; // TODO機能を読み込み
-import aiRouter from './src/apps/ai/aiRouter'; // AI質問アプリを読み込み
+import aiRouter from './src/apps/ai/aiRouter'; // AI質問アプリV1
+import conversationRouter from './src/apps/ai/v2/conversationRouter'; // AI質問アプリV2
 
 const app = express();
 const port: number = 3000;
@@ -36,7 +37,10 @@ app.get('/api/db-check', async (_req, res) => {
     });
   } catch (error) {
     console.error('DB接続確認に失敗しました', error);
-    res.status(503).json({ status: 'error', database: 'unavailable' });
+    res.status(503).json({
+      status: 'error',
+      database: 'unavailable',
+    });
   }
 });
 
@@ -53,19 +57,38 @@ app.get('/todo', (_req: Request, res: Response): void => {
 app.use('/api/v1/todos', todoRouter);
 
 // ------------------------------
-// AI質問アプリ
+// AI質問アプリ V1
 // ------------------------------
 
 // AIへの質問・履歴取得API
 app.use('/api/ai', express.json({ limit: '16kb' }), aiRouter);
 
-// AI質問アプリの画面はpublic/aiに作成予定
+// V1画面は public/ai/index.html
+// URL: /ai/
+
+// ------------------------------
+// AI質問アプリ V2
+// ------------------------------
+
+// 会話作成・会話一覧取得API
+app.use(
+  '/api/ai/v2/conversations',
+  express.json({ limit: '16kb' }),
+  conversationRouter
+);
+
+// V2画面は今後 public/ai/v2/index.html に作成
+// URL: /ai/v2/
 
 // ------------------------------
 // 商品サンプル機能
 // ------------------------------
 
-type Product = { id: number; name: string; price: number };
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+};
 
 // 商品一覧表示
 app.get('/db-sample', async (_req, res) => {
@@ -73,7 +96,10 @@ app.get('/db-sample', async (_req, res) => {
     const result = await pool.query<Product>(
       'SELECT id, name, price FROM products ORDER BY id'
     );
-    res.render('db-sample', { products: result.rows });
+
+    res.render('db-sample', {
+      products: result.rows,
+    });
   } catch (error) {
     console.error('商品一覧の取得に失敗しました', error);
     res.status(503).send('商品一覧を表示できません');
@@ -121,7 +147,11 @@ app.post('/db-sample/:id/delete', async (req, res) => {
   const { id } = req.params;
 
   try {
-    await pool.query('DELETE FROM products WHERE id = $1', [id]);
+    await pool.query(
+      'DELETE FROM products WHERE id = $1',
+      [id]
+    );
+
     res.redirect('/db-sample');
   } catch (error) {
     console.error('商品の削除に失敗しました', error);
